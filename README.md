@@ -8,7 +8,7 @@ This repository contains the dashboard files, database schema, web application c
 ---
 
 ## Live Preview (Screenshots)
-> Visuals below are stored in `dashboard_screenshots/` and `web_app/app_screenshots/` — include these image files in the repository so the previews render on GitHub.
+> Visuals below are stored in `dashboard_screenshots/` and `web_app/app_screenshots/` include these image files in the repository so the previews render on GitHub.
 
 **Home Dashboard (Company KPIs & Overview)**  
 ![Home Dashboard](dashboard_screenshots/home_dashboard.png)
@@ -171,7 +171,7 @@ python app.py
 
 ---
 
-## Contribution & License
+## Contribution
 Contributions, improvements, and professional adaptations are welcome.   
 ---
 
