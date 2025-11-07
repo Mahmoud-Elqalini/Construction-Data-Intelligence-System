@@ -55,7 +55,7 @@ This repository contains the dashboard files, database schema, web application c
 
 ---
 
-## Project Structure (recommended)
+## Project Structure
 ```
 Construction-Data-Intelligence-System/
 │
@@ -177,9 +177,7 @@ Contributions, improvements, and professional adaptations are welcome.
 
 ## Author
 **Mahmoud Hamdi** — Data Analyst & Full-stack Analytics Developer
-GitHub: https://github.com/Mahmoud-Elqalini
-LinkedIn: www.linkedin.com/in/mahmoudelqalini
-Email: mahmoudeq02@gmail.com
+[LinkedIn](www.linkedin.com/in/mahmoudelqalini) • [GitHub](https://github.com/Mahmoud-Elqalini) • [Email](mahmoudeq02@gmail.com)
 
 ---
 
