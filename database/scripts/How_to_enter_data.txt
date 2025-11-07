@@ -1,0 +1,76 @@
+INSERT INTO customers (first_name, last_name, email, phone, city, country, registration_date)
+SELECT
+    (ARRAY['Ahmed','Mohamed','Sara','Omar','Youssef','Fatma','Mona','Ali','Hassan','Nadia','Khaled','Eman','Salma','Mahmoud','Huda'])
+        [floor(random()*15)+1] AS first_name,
+    (ARRAY['Ali','Hassan','Ibrahim','Mahmoud','Saleh','Othman','Gaber','Fahmy','Yehia','Lotfy','Khalil','Mostafa','Tawfik','El Sayed','Farid'])
+        [floor(random()*15)+1] AS last_name,
+    'user' || g || '@example.com' AS email,
+    '+20' || floor(random()*1000000000)::bigint AS phone,
+    (ARRAY['Cairo','Alexandria','Giza','Mansoura','Tanta','Aswan'])[floor(random()*6)+1],
+    (ARRAY['Egypt','UAE','KSA','USA','UK'])[floor(random()*5)+1],
+    CURRENT_DATE - (random() * 365)::int
+FROM generate_series(1,100) g;
+
+
+
+
+INSERT INTO suppliers (supplier_name, contact_name, phone, country)
+SELECT
+    (ARRAY[
+        'Global Tech Supplies','Delta Traders','Nile Electronics','Future Foods',
+        'Cairo Textiles','Green Energy Co.','Sunrise Imports','BlueWave Chemicals',
+        'MedEquip Solutions','Prime Steel','Golden Harvest','Smart Furniture',
+        'Royal Plastics','Urban Tools','FreshMart','Mega Motors','Elegant Glass',
+        'Apex Pharma','Bright Light Co.','TopLine Paper'
+    ])[gs] AS supplier_name,
+    (ARRAY[
+        'Ahmed Hassan','Sara Mohamed','Omar Khaled','Fatma Ali','Youssef Ibrahim',
+        'Mona ElSayed','Hassan Mahmoud','Nadia Lotfy','Ali Younes','Eman Fathy',
+        'Mahmoud Saleh','Huda Mostafa','Khaled Tawfik','Salma Farid','Yehia Osman',
+        'Laila Nabil','Mostafa Adel','Rania Hussein','Karim Fouad','Dina Tarek'
+    ])[gs] AS contact_name,
+    '+971' || floor(random()*10000000)::bigint AS phone,
+    (ARRAY['China','India','Egypt','Turkey','Germany'])[floor(random()*5)+1]
+FROM generate_series(1,20) gs;
+
+
+
+
+
+
+INSERT INTO products (product_name, category, unit_price, supplier_id)
+SELECT
+    (ARRAY[
+        -- Electronics
+        'Smartphone','Laptop','Wireless Headphones','Smartwatch','Bluetooth Speaker',
+        'Tablet','Gaming Console','Digital Camera','External Hard Drive','Monitor',
+        -- Clothing
+        'T-Shirt','Jeans','Jacket','Sneakers','Formal Shoes',
+        'Handbag','Scarf','Sunglasses','Wristwatch','Cap',
+        -- Books
+        'Science Fiction Novel','History Book','Children Storybook','Cookbook','Programming Guide',
+        'Travel Guide','Mystery Novel','Biography','Poetry Collection','Dictionary',
+        -- Sports
+        'Football','Tennis Racket','Basketball','Running Shoes','Yoga Mat',
+        'Gym Gloves','Cycling Helmet','Swimming Goggles','Cricket Bat','Volleyball',
+        -- Beauty
+        'Perfume','Lipstick','Face Cream','Shampoo','Conditioner',
+        'Hair Dryer','Makeup Kit','Nail Polish','Sunscreen','Body Lotion'
+    ])[gs] AS product_name,
+    (ARRAY['Electronics','Clothing','Books','Sports','Beauty'])[floor(random()*5)+1] AS category,
+    round((random()*500+50)::numeric,2) AS unit_price,
+    floor(random()*20+1)::int AS supplier_id
+FROM generate_series(1,50) gs;
+
+
+
+
+
+
+INSERT INTO orders (customer_id, order_date, status)
+SELECT
+    c.customer_id,
+    CURRENT_DATE - (floor(random()*365))::int,
+    (ARRAY['Completed','Pending','Cancelled'])[floor(random()*3)]
+FROM customers c
+CROSS JOIN generate_series(1, 3);

@@ -1,0 +1,88 @@
+Construction Company Database
+_____________________________
+1. Employees
+
+Each employee has a unique Employee_ID, full name, job title, hire date, salary, phone numbers, email, and employment status.
+
+Each employee may manage other employees (self-supervision relationship), and each employee may have one direct supervisor.
+
+Each employee may be assigned to multiple projects and tasks.
+
+Each employee belongs to exactly one department.
+
+2. User Accounts
+
+Each user account has a unique User_ID, username, password.
+
+Each account is associated with exactly one employee, and each employee can have zero or one user account.
+
+3. Roles
+
+Each role has a unique Role_ID, role name (e.g., Administrator, Engineer, Accountant), and a description of the permissions granted.
+
+Each role can be assigned to multiple user accounts, but each user account has exactly one role that defines the user’s permissions within the system.
+
+4. Clients
+
+Each client has a unique Client_ID, client name, contact person, phone number, email, address, organization type (government, private, individual), and notes.
+
+Each client may be linked to multiple projects, but each project belongs to exactly one client.
+
+5. Projects
+
+Each project has a unique Project_ID, project name, start date, end date, budget, status (e.g., In Progress, Completed, On Hold), and location.
+
+Each project is managed by exactly one employee (the project manager).
+
+A project is linked to one client.
+
+Each project may include multiple tasks, involve multiple employees, use multiple materials, and utilize several equipment items.
+
+6. Tasks (Activities)
+
+Each task has a unique Task_ID, task name, description, start date, end date, and status (Pending, In Progress, Completed).
+
+Each task belongs to exactly one project.
+
+Each task may be assigned to one or more employees, and each employee may participate in multiple tasks.
+
+Each task can have time entries recorded in the timesheet entity.
+
+7. Timesheets
+
+Each timesheet record has a unique Timesheet_ID, date, hours worked, overtime hours, and remarks.
+
+Each record is linked to exactly one employee and one project.
+
+Each employee may have multiple timesheet entries for different projects and days.
+
+8. Materials
+
+Each material has a unique Material_ID, material name, quantity, available, unit cost, reorder level, and last updated date.
+
+Each material is supplied by exactly one supplier, but a supplier can supply multiple materials.
+
+Each material may be used in multiple projects.
+
+9. Suppliers
+
+Each supplier has a unique Supplier_ID, supplier name, contact person, phone number, email, address, tax number, payment terms, and notes.
+
+A supplier can provide multiple materials to the company.
+
+Each material record must reference one supplier.
+
+10. Equipment
+
+Each equipment item has a unique Equipment_ID, equipment name, type (e.g., Crane, Mixer, Excavator), serial number, purchase date, daily cost, status (Available, In Use, Under Maintenance), and current location.
+
+Each equipment item may be assigned to a project when in use.
+
+A single project can have multiple equipment items assigned.
+
+11. Departments
+
+Each department has a unique Department_ID, department name (e.g., Engineering, Accounting, HR), and a description of the department’s responsibilities.
+
+Each department must have one manager.
+Each department can include multiple employees, but each employee belongs to exactly one department.
