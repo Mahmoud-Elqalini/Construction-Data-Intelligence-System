@@ -1,196 +1,183 @@
-# 🏗️ Construction Data Intelligence System
+# Construction Data Intelligence System
 
-## Overview
-**Construction Data Intelligence System** is an enterprise-grade, end-to-end data platform built to transform how construction companies collect, analyze, and act on operational data. The system integrates a **MongoDB** backend, real-time synchronization, interactive **Power BI** dashboards, and a **responsive web application** to deliver a single source of truth for projects, employees, and company performance.
+<p>
+  <img src="https://img.shields.io/badge/Python-Flask-3776AB?logo=python&logoColor=white" alt="Python and Flask" />
+  <img src="https://img.shields.io/badge/PostgreSQL-17_tables-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL with 17 tables" />
+  <img src="https://img.shields.io/badge/Power_BI-3_dashboards-F2C811?logo=powerbi&logoColor=black" alt="Power BI with 3 dashboards" />
+</p>
 
-This repository contains the dashboard files, database schema, web application code snippets, and visual previews to demonstrate the platform's capabilities.
+An end-to-end construction operations analytics project that combines a normalized **PostgreSQL database**, a **Flask web application** for operational records, and **Power BI dashboards** for project, employee, and company-level reporting.
 
----
+The system models the core entities of a construction company—projects, clients, employees, departments, tasks, timesheets, equipment, materials, and suppliers—and turns them into management views for progress, budgets, staffing, and resource usage.
 
-## Live Preview (Screenshots)
-> Visuals below are stored in `dashboard_screenshots/` and `web_app/app_screenshots/` include these image files in the repository so the previews render on GitHub.
+![Home dashboard](dashboard_screenshots/home_dashboard.png)
 
-**Home Dashboard (Company KPIs & Overview)**  
-![Home Dashboard](dashboard_screenshots/home_dashboard.png)
+## Project scope
 
-**Employees Dashboard (Performance & Productivity)**  
-![Employees Dashboard](dashboard_screenshots/employees_dashboard.png)
+| Area | Implemented scope |
+|---|---:|
+| PostgreSQL schema | **17 tables** |
+| Flask routes | **4 routes** |
+| Web templates | **3 screens** |
+| Power BI dashboards | **3 dashboard views** |
+| Seed data | Included in the SQL script |
+| Database design artifacts | ERD + relational mapping |
 
-**Projects Dashboard (Progress & Budget Insights)**  
-![Projects Dashboard](dashboard_screenshots/projects_dashboard.png)
+## What it does
 
-**Web Application (Interactive Data Management)**  
-![Web App UI](web_app/app_screenshots/Web.png)
+- **Project management view:** list and search projects with client, manager, location, status, dates, and budget.
+- **Project creation:** add a project through the Flask form and persist it in PostgreSQL using parameterized SQL.
+- **Client directory:** browse client organizations, contact people, and phone numbers.
+- **Employee directory:** group employees by department with job titles and email addresses.
+- **Operational data model:** represent assignments and resource usage through junction tables for project tasks, employee projects, employee tasks, project equipment, and project materials.
+- **Analytics layer:** use the included Power BI file and dashboard screenshots to explore company KPIs, employee performance, and project progress/budget views.
 
----
+## Architecture
 
-## Key Features & Value
-- **Unified data platform:** Seamlessly integrates transactional data and analytical views into a single ecosystem.  
-- **Real-time synchronization:** Updates made via the web application are reflected instantly in Power BI dashboards (near real-time), enabling live decision-making.  
-- **Interactive dashboards:** Three focused dashboards (Home, Employees, Projects) provide KPI tracking, drill-downs, and trend analysis.  
-- **Full CRUD via web app:** Add, update, search, and delete records through an intuitive UI; all changes propagate to analytic views.  
-- **Scalable DB design:** ERD and MongoDB schema designed for growth and multi-project deployments.  
-- **Operational impact:** Reduces reporting latency, improves visibility across projects, and empowers managers with actionable insights.
-
----
-
-## Architecture & Data Flow
-```
-[User / Web App] <--> [API Layer (Flask)] <--> [MongoDB Database]
-                                      |
-                                      v
-                                [Change Stream]
-                                      |
-                                      v
-                               [Power BI / ETL Layer]
-                                      |
-                                      v
-                              [Interactive Dashboards]
+```mermaid
+flowchart LR
+    U[Operations user] --> W[Flask web app]
+    W -->|Parameterized SQL| P[(PostgreSQL)]
+    P --> B[Power BI model]
+    B --> H[Home dashboard]
+    B --> E[Employees dashboard]
+    B --> J[Projects dashboard]
 ```
 
-1. **Web App (Flask)** — serves UI for data entry and management. CRUD actions call the API which updates MongoDB.  
-2. **MongoDB** — central operational store. Data modeled for projects, employees, tasks, and time-series metrics.  
-3. **Change Stream / Sync** — a change data capture process listens to MongoDB updates (e.g., using MongoDB Change Streams or a small worker) and pushes updates to a staging area or triggers dataset refreshes consumed by Power BI.  
-4. **Power BI** — connects to MongoDB (direct query, exported datasets, or intermediate DB/CSV) and visualizes KPIs in three dashboards.
+The Flask application is the operational entry point for the implemented project/client/employee views. PostgreSQL is the system of record. Power BI provides the analytical layer over the modeled construction data.
 
----
+## Database design
 
-## Project Structure
-```
+The schema in [`database/Construction Company Database SQL.sql`](<database/Construction Company Database SQL.sql>) creates and seeds 17 tables:
+
+`role`, `department`, `employee`, `user_account`, `client`, `project`, `tasks`, `project_tasks`, `employee_project`, `employee_task`, `timesheet`, `phone_number`, `equipment`, `project_equipments`, `suppliers`, `materials`, and `project_materials`.
+
+Design highlights:
+
+- Employees belong to departments and can supervise other employees.
+- Each project belongs to one client and is managed by one employee.
+- Many-to-many relationships are modeled explicitly instead of being embedded as unstructured lists.
+- Timesheets connect employees and projects with worked and overtime hours.
+- Equipment and materials track cost, status/location, stock, reorder level, and project usage.
+- Seed records make the schema and dashboards demonstrable without starting from an empty database.
+
+<details>
+<summary><strong>View ERD and relational mapping</strong></summary>
+
+### Entity-relationship diagram
+
+![ERD diagram](database/ERD_Diagram.png)
+
+### Relational mapping
+
+![Relational mapping](database/Mapping.png)
+
+</details>
+
+## Dashboards
+
+### Home — company overview
+
+![Home dashboard](dashboard_screenshots/home_dashboard.png)
+
+### Employees — workforce view
+
+![Employees dashboard](dashboard_screenshots/employees_dashboard.png)
+
+### Projects — delivery and budget view
+
+![Projects dashboard](dashboard_screenshots/projects_dashboard.png)
+
+The editable Power BI report is available at [`PowerBI/Construction_Analytics.pbix`](PowerBI/Construction_Analytics.pbix).
+
+## Web application
+
+![Web application](web_app/app_screenshots/Web.png)
+
+Implemented routes:
+
+| Route | Purpose |
+|---|---|
+| `GET /projects` | Search and list projects; load client and manager options |
+| `POST /add_project` | Insert a new project |
+| `GET /clients` | List clients |
+| `GET /employees` | List employees grouped by department |
+
+## Repository structure
+
+```text
 Construction-Data-Intelligence-System/
-│
-├── README.md
+├── PowerBI/
+│   └── Construction_Analytics.pbix
 ├── dashboard_screenshots/
 │   ├── home_dashboard.png
 │   ├── employees_dashboard.png
 │   └── projects_dashboard.png
-│
 ├── database/
+│   ├── Construction Company Database SQL.sql
+│   ├── Construction Company Database.txt
 │   ├── ERD_Diagram.png
-│   └── mongodb_schema.json
-│
-├── web_app/
-│   ├── app_screenshots/
-│   │   └── web.png
-│   └── src/
-│       ├── app.py
-│       ├── requirements.txt
-│       └── templates/ (html files)
-│
-├── PowerBI/
-│   └── Construction_Analytics.pbix
-│
-└── .gitignore
+│   └── Mapping.png
+└── web_app/
+    ├── app.py
+    ├── requirements.txt
+    ├── static/css/style.css
+    ├── templates/
+    │   ├── clients.html
+    │   ├── employees.html
+    │   └── project_info.html
+    └── app_screenshots/Web.png
 ```
 
----
+## Run locally
 
-## Database Design & ERD
-The `database/ERD_Diagram.png` describes entities and relationships for Projects, Employees, Tasks, TimeSeriesMetrics, Clients, and Resources. The MongoDB schema is organized with collections for `projects`, `employees`, `tasks`, `supplires`, and `audit_logs` to support efficient queries and change tracking.
+### 1. Create the database
 
-**Highlights:**
-- Project documents contain embedded progress snapshots and references to employees assigned.  
-- Metrics collection stores time-series telemetry (dates, KPI values) for trend analysis.  
-- Audit logs capture user actions for traceability and debugging.
+Create a PostgreSQL database, then run:
 
----
-
-## Real-time Synchronization Strategy
-To achieve near-real-time updates between the web app and Power BI dashboards, the system uses one of the following approaches (choose based on infra constraints):
-
-1. **MongoDB Change Streams** — Listen to writes on MongoDB collections and stream changes to a lightweight worker that writes to a connector/CSV or pushes notifications to a dataset refresh endpoint.  
-2. **Polling + Lightweight Worker** — Periodically export changed records to a staging table or CSV for Power BI refresh.  
-
-_Note:_ Power BI DirectQuery or a scheduled dataset refresh (e.g., every 5–15 minutes) can make dashboards reflect updates quickly without full manual refreshes.
-
----
-
-## Example MongoDB Documents (schema snippets)
-**projects** document example:
-```json
-{
-  "_id": "proj_001",
-  "name": "Central Tower",
-  "start_date": "2024-01-10",
-  "end_date": "2025-08-31",
-  "budget": 1200000,
-  "status": "In Progress",
-  "progress": 62.5,
-  "team": ["emp_012","emp_034"],
-  "client_id": "client_09",
-  "last_updated": "2025-08-23T10:12:00Z"
-}
+```text
+database/Construction Company Database SQL.sql
 ```
 
-**metrics** document example:
-```json
-{
-  "_id": "m_0001",
-  "project_id": "proj_001",
-  "date": "2025-08-23",
-  "kpi": "daily_hours",
-  "value": 480
-}
+The script creates the schema and inserts demonstration data.
+
+### 2. Configure the Flask app
+
+Copy [`web_app/.env.example`](web_app/.env.example) to `web_app/.env` and set your local PostgreSQL values:
+
+```env
+DB_HOST=localhost
+DB_NAME=Project Tracking System
+DB_USER=postgres
+DB_PASSWORD=your-local-password
+FLASK_SECRET_KEY=replace-with-a-long-random-value
 ```
 
----
+### 3. Install and run
 
-## Power BI Dashboards (what to look for)
-- **Home**: KPI tiles (revenue, OPEX, active projects), trend charts, and high-level alerts.  
-- **Employees**: Productivity charts, contribution waterfall, and time allocation per project.  
-- **Projects**: Gantt-like progress, budget variance, milestone status, and risk indicators.
-
-Add the `.pbix` file to the `PowerBI/` folder so users can open and test the dashboards locally.
-
----
-
-## Installation & Local Setup (Developer Quick Start)
-1. Clone the repo:
 ```bash
-git clone https://github.com/Mahmoud-Elqalini/Construction-Data-Intelligence-System.git
-cd Construction-Data-Intelligence-System/web_app/src
-```
-2. Create a virtual environment and install dependencies:
-```bash
+cd web_app
 python -m venv .venv
-source .venv/bin/activate  # windows: .\.venv\Scripts\activate
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-```
-3. Configure environment variables (`.env`) with your MongoDB connection string, and Power BI refresh endpoint (if used).  
-4. Run the Flask app:
-```bash
 python app.py
 ```
-5. Open Power BI and connect to the provided data export or dataset.
 
----
+Then open the local Flask URL printed in the terminal and visit `/projects`.
 
-## Sample Queries & Useful Scripts
-- Aggregation to compute project progress trend (MongoDB aggregation pipeline) can be provided in `database/queries/` for easy reuse.  
-- Scripts for generating sample data (useful for demo) can be placed in `scripts/How_to_enter_data.txt`.
+### 4. Open the analytics report
 
----
+Open `PowerBI/Construction_Analytics.pbix` in Power BI Desktop. If Power BI asks for a data-source location, point it to your local PostgreSQL database or refresh it from the seeded database.
 
-## Contribution
-Contributions, improvements, and professional adaptations are welcome.   
----
+## Current limitations
+
+- The web layer currently implements project creation/search plus client and employee listing; it is not full CRUD for every entity.
+- Authentication tables are modeled in the schema, but login and role-based authorization are not implemented in the Flask app yet.
+- Dashboard refresh depends on the Power BI data-source configuration; there is no change-stream or real-time synchronization worker in this repository.
+- The included records are demonstration/seed data, not production company data.
 
 ## Author
-**Mahmoud Hamdi** — Data Analyst & Full-stack Analytics Developer
-[LinkedIn](www.linkedin.com/in/mahmoudelqalini) • [GitHub](https://github.com/Mahmoud-Elqalini) • [Email](mahmoudeq02@gmail.com)
 
----
-
-## Files to include in this repository
-- `PowerBI/Construction_Analytics.pbix`
-- `dashboard_screenshots/home_dashboard.png`
-- `dashboard_screenshots/employees_dashboard.png`
-- `dashboard_screenshots/projects_dashboard.png`
-- `web_app/app_screenshots/web.png`
-- `database/ERD_Diagram.png`
-- `database/Mapping.png`
-- `database/queries/` folder
-- `database/scripts/How_to_enter_data.txt`
-- `database/Construction Company Database SQL.sql`
-- `database/Construction Company Database.txt`
-- `web_app/app.py`
+**Mahmoud Elqalini**  
+[GitHub](https://github.com/Mahmoud-Elqalini) · [LinkedIn](https://www.linkedin.com/in/mahmoudelqalini/)

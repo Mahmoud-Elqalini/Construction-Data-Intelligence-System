@@ -1,16 +1,19 @@
 from flask import Flask, request, render_template, flash, redirect, url_for
 import psycopg2
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.urandom(24)
+app.secret_key = os.getenv("FLASK_SECRET_KEY", os.urandom(24))
 
 # ================== Connect to PostgreSQL ==================
 conn = psycopg2.connect(
-    host="localhost",
-    database="Project Tracking System",
-    user="postgres",
-    password="112025"
+    host=os.getenv("DB_HOST", "localhost"),
+    database=os.getenv("DB_NAME", "Project Tracking System"),
+    user=os.getenv("DB_USER", "postgres"),
+    password=os.getenv("DB_PASSWORD", ""),
 )
 cursor = conn.cursor()
 
